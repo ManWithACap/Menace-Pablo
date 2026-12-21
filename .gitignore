@@ -1,0 +1,24 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies, logs, and generated output
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+coverage/
+dist/
+
+# Python cache files and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
