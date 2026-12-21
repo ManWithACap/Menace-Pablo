@@ -8,6 +8,17 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).with_name(".env"))
 
+guild_id_value = os.getenv("DISCORD_GUILD_ID")
+if not guild_id_value:
+    raise SystemExit("Missing DISCORD_GUILD_ID. Set it in pablo/.env.")
+try:
+    guild_id = int(guild_id_value)
+except ValueError as error:
+    raise SystemExit("DISCORD_GUILD_ID must be a numeric server ID.") from error
+if guild_id <= 0:
+    raise SystemExit("DISCORD_GUILD_ID must be a positive server ID.")
+test_guild = discord.Object(id=guild_id)
+
 
 @app_commands.command(
     name="ping-p",
@@ -26,7 +37,18 @@ class PabloBot(commands.Bot):
         self.tree.add_command(ping_p)
 
     async def setup_hook(self) -> None:
-        await self.tree.sync()
+        self.tree.copy_global_to(guild=test_guild)
+        command_names = {command.name for command in self.tree.get_commands()}
+        global_commands = await self.tree.fetch_commands()
+        removed_global_commands = 0
+        for command in global_commands:
+            if command.name in command_names:
+                await command.delete()
+                removed_global_commands += 1
+        if removed_global_commands:
+            print(f"Removed {removed_global_commands} matching global command(s).")
+        synced = await self.tree.sync(guild=test_guild)
+        print(f"Synced {len(synced)} commands to guild {test_guild.id}.")
 
     async def on_ready(self) -> None:
         print(f"Pablo is online as {self.user}.")
