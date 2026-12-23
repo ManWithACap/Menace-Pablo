@@ -1,4 +1,4 @@
-import os, requests
+import os
 from pathlib import Path
 
 import discord
